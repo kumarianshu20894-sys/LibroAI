@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Sawaal Poochho{% endblock %}
+{% block content %}
+<h2>Library se sawaal poochho</h2>
+<p><i>Jaise: "pichle 30 din mein sabse zyada issue hui books" ya "overdue books"</i></p>
+
+<form method="POST" action="{{ url_for('reports_bp.ask') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="text" name="question" value="{{ question }}" size="60" required>
+    <button type="submit">Poochho</button>
+</form>
+
+{% if answer %}
+<h3>{{ answer }}</h3>
+<p><small>Source: {{ source }}</small></p>
+<table border="1" cellpadding="6">
+    <tr>{% for h in headers %}<th>{{ h }}</th>{% endfor %}</tr>
+    {% for row in rows %}
+    <tr>{% for cell in row %}<td>{{ cell }}</td>{% endfor %}</tr>
+    {% else %}
+    <tr><td colspan="{{ headers|length }}">Koi data nahi mila.</td></tr>
+    {% endfor %}
+</table>
+{% endif %}
+{% endblock %}

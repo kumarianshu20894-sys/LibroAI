@@ -102,6 +102,9 @@ def create_app():
     from app.backup import backup_bp
     app.register_blueprint(backup_bp)
 
+    from app.reports import reports_bp
+    app.register_blueprint(reports_bp)
+
     with app.app_context():
         db.create_all()
 
