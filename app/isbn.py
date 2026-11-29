@@ -1,4 +1,6 @@
 import requests
+import os
+import requests
 
 OPENLIBRARY_URL = "https://openlibrary.org/api/books"
 GOOGLE_BOOKS_URL = "https://www.googleapis.com/books/v1/volumes"
@@ -30,9 +32,10 @@ def _from_openlibrary(isbn):
 def _from_google_books(isbn):
     resp = requests.get(
         GOOGLE_BOOKS_URL,
-        params={"q": f"isbn:{isbn}"},
+        params={"q": f"isbn:{isbn}", "key": os.getenv("GOOGLE_BOOKS_API_KEY")},
         timeout=10,
     )
+    
     resp.raise_for_status()
     items = resp.json().get("items", [])
     if not items:
