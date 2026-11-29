@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}AI Suggestion{% endblock %}
+{% block content %}
+<h2>AI Suggestion: {{ book.title }}</h2>
+<p><i>Ye AI ka suggestion hai. Save karne se pehle padh lein.</i></p>
+
+<form method="POST" action="{{ url_for('books.ai_apply', book_id=book.id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label><b>Summary</b></label><br>
+    <textarea name="summary" rows="4" cols="60">{{ result.summary }}</textarea><br><br>
+    <p><b>Tags:</b> {{ result.tags or '-' }}</p>
+    <button type="submit">Summary ko description mein save karo</button>
+</form>
+<br>
+<a href="{{ url_for('books.book_detail', book_id=book.id) }}">Wapas book par</a>
+{% endblock %}

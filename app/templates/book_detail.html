@@ -39,8 +39,13 @@
 
 <br>
 {% if current_user.role in ['admin', 'librarian'] %}
-    <a href="{{ url_for('books.edit_book', book_id=book.id) }}">Edit</a> |
-    <a href="{{ url_for('books.manage_copies', book_id=book.id) }}">Copies manage karo</a> |
+<form method="POST" action="{{ url_for('books.ai_suggest', book_id=book.id) }}" style="display:inline">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button type="submit">AI summary aur tags lo</button>
+</form>
+|
+<a href="{{ url_for('books.edit_book', book_id=book.id) }}">Edit</a> |
+<a href="{{ url_for('books.manage_copies', book_id=book.id) }}">Copies manage karo</a> |
 {% endif %}
 <a href="{{ url_for('books.book_list') }}">Wapas list par</a>
 {% endblock %}

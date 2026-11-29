@@ -6,6 +6,7 @@ from app.routes import role_required
 from app.audit import log_action
 from app.isbn import fetch_book_by_isbn
 from app.semantic import semantic_search
+from app.ai import suggest_summary_and_tags
 
 books = Blueprint("books", __name__, url_prefix="/books")
 
@@ -176,6 +177,32 @@ def delete_book(book_id):
 def book_detail(book_id):
     book = db.get_or_404(Book, book_id)
     return render_template("book_detail.html", book=book)
+
+
+@books.route("/<int:book_id>/ai-suggest", methods=["POST"])
+@role_required("admin", "librarian")
+def ai_suggest(book_id):
+    book = db.get_or_404(Book, book_id)
+    result = suggest_summary_and_tags(book.title, book.author, book.description)
+    if result is None:
+        flash("AI abhi available nahi hai (quota ya network). Baad mein try karein.")
+        return redirect(url_for("books.book_detail", book_id=book.id))
+    return render_template("book_ai.html", book=book, result=result)
+
+
+@books.route("/<int:book_id>/ai-apply", methods=["POST"])
+@role_required("admin", "librarian")
+def ai_apply(book_id):
+    book = db.get_or_404(Book, book_id)
+    summary = request.form.get("summary", "").strip()
+    if not summary:
+        flash("Summary khaali nahi ho sakti.")
+        return redirect(url_for("books.book_detail", book_id=book.id))
+    book.description = summary
+    log_action("book_ai_summary", f"Book id {book.id}: {book.title}")
+    db.session.commit()
+    flash("AI summary description mein save ho gayi.")
+    return redirect(url_for("books.book_detail", book_id=book.id))
 
 
 @books.route("/<int:book_id>/copies", methods=["GET", "POST"])
