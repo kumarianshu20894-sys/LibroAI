@@ -5,6 +5,7 @@ from app.models import Book, Copy, Issue, Reservation
 from app.routes import role_required
 from app.audit import log_action
 from app.isbn import fetch_book_by_isbn
+from app.semantic import semantic_search
 
 books = Blueprint("books", __name__, url_prefix="/books")
 
@@ -24,6 +25,14 @@ def book_list():
 
     pagination = query.order_by(Book.title).paginate(page=page, per_page=10, error_out=False)
     return render_template("book_list.html", pagination=pagination, q=q)
+
+
+@books.route("/smart-search")
+@login_required
+def smart_search():
+    q = request.args.get("q", "").strip()
+    results = semantic_search(q) if q else []
+    return render_template("smart_search.html", q=q, results=results)
 
 
 @books.route("/lookup-isbn", methods=["POST"])
@@ -201,7 +210,7 @@ def manage_copies(book_id):
             elif copy.status in ("issued", "reserved"):
                 flash("Ye copy abhi issued ya reserved hai. Pehle return karwayein.")
             elif new_status not in ("available", "damaged", "lost", "removed"):
-                flash("Wrong status!")
+                flash("Galat status.")
             else:
                 copy.status = new_status
                 log_action("copy_status", f"Copy {copy.id} of book {book.id}: {new_status}")

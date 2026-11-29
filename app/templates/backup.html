@@ -8,6 +8,8 @@
     <button type="submit">Naya backup banao</button>
 </form>
 
+<p><a href="{{ url_for('backup_bp.export_sql') }}">PostgreSQL SQL backup download karo</a></p>
+
 <h3>Available backups</h3>
 <table border="1" cellpadding="6">
     <tr><th>File</th><th>Download</th><th>Restore</th></tr>

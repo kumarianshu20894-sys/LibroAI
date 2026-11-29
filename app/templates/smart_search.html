@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Smart Search{% endblock %}
+{% block content %}
+<h2>Smart Search</h2>
+<p>Book ka naam, author, ya jo bhi yaad ho, wo likhein. Jaise: "gaon ki kahani" ya "premchand".</p>
+
+<form method="GET" action="{{ url_for('books.smart_search') }}">
+    <input type="text" name="q" value="{{ q }}" placeholder="Kya dhoondhna hai?" size="50" required>
+    <button type="submit">Search</button>
+</form>
+<br>
+
+{% if q %}
+<table border="1" cellpadding="6">
+    <tr><th>Match %</th><th>Book</th><th>Author</th><th>Available copies</th></tr>
+    {% for book, score in results %}
+    <tr>
+        <td>{{ score }}%</td>
+        <td><a href="{{ url_for('books.book_detail', book_id=book.id) }}">{{ book.title }}</a></td>
+        <td>{{ book.author or '-' }}</td>
+        <td>{{ book.copies|selectattr('status', 'equalto', 'available')|list|length }}</td>
+    </tr>
+    {% else %}
+    <tr><td colspan="4">Koi milti-julti book nahi mili.</td></tr>
+    {% endfor %}
+</table>
+{% endif %}
+{% endblock %}

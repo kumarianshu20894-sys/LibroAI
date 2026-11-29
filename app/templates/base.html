@@ -7,7 +7,8 @@
 <body>
     <nav>
         <a href="{{ url_for('auth.dashboard') }}">Dashboard</a> |
-        <a href="{{ url_for('books.book_list') }}">Books</a>
+        <a href="{{ url_for('books.book_list') }}">Books</a> |
+        <a href="{{ url_for('books.smart_search') }}">Smart Search</a>
         {% if current_user.role in ['admin', 'librarian'] %}
             | <a href="{{ url_for('books.add_book') }}">Add Book</a>
             | <a href="{{ url_for('members.member_list') }}">Members</a>
