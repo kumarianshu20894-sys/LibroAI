@@ -1,3 +1,4 @@
+import sqlite3
 import os
 from dotenv import load_dotenv
 from flask import Flask
@@ -16,16 +17,21 @@ csrf = CSRFProtect()
 
 
 @event.listens_for(Engine, "connect")
-def enable_sqlite_foreign_keys(dbapi_connection, connection_record):
-    cursor = dbapi_connection.cursor()
-    cursor.execute("PRAGMA foreign_keys=ON")
-    cursor.close()
+def enable_sqlite_fk(dbapi_connection, connection_record):
+    if isinstance(dbapi_connection, sqlite3.Connection):
+        cursor = dbapi_connection.cursor()
+        cursor.execute("PRAGMA foreign_keys=ON")
+        cursor.close()
 
 
 def create_app():
     app = Flask(__name__)
     app.config["SECRET_KEY"] = os.getenv("SECRET_KEY", "dev-only-change-me")
-    app.config["SQLALCHEMY_DATABASE_URI"] = os.getenv("DATABASE_URL", "sqlite:///library.db")
+
+    db_url = os.getenv("DATABASE_URL", "sqlite:///library.db")
+    if db_url.startswith("postgres://"):
+        db_url = db_url.replace("postgres://", "postgresql://", 1)
+    app.config["SQLALCHEMY_DATABASE_URI"] = db_url
     app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 
     db.init_app(app)
@@ -95,5 +101,8 @@ def create_app():
 
     from app.backup import backup_bp
     app.register_blueprint(backup_bp)
+
+    with app.app_context():
+        db.create_all()
 
     return app
