@@ -53,10 +53,6 @@ def create_app():
             return {"unread_count": count}
         return {"unread_count": 0}
 
-    @app.route("/")
-    def home():
-        return "Library System chal raha hai!"
-
     from app.routes import auth
     app.register_blueprint(auth)
 
@@ -104,6 +100,9 @@ def create_app():
 
     from app.reports import reports_bp
     app.register_blueprint(reports_bp)
+
+    from app.public import public
+    app.register_blueprint(public)
 
     with app.app_context():
         db.create_all()

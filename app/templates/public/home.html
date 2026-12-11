@@ -1,0 +1,179 @@
+{% extends "public/base_public.html" %}
+{% block title %}LibroAI - Home{% endblock %}
+{% block content %}
+
+<style>
+    /* Theme Colors */
+    :root {
+        --navy-blue: #102a43;
+        --gold-accent: #e3b54a;
+        --gold-hover: #c99a35;
+        --light-bg: #f8f9fa;
+        --text-dark: #2c3e50;
+    }
+
+    /* Hero Section */
+    .hero-card {
+        background-color: var(--navy-blue);
+        border-radius: 16px;
+        color: #ffffff;
+        box-shadow: 0 10px 30px rgba(16, 42, 67, 0.15);
+    }
+    .hero-card h1 {
+        letter-spacing: -0.5px;
+    }
+    .hero-accent {
+        color: var(--gold-accent);
+        font-weight: 600;
+        letter-spacing: 0.5px;
+    }
+    .btn-gold {
+        background-color: var(--gold-accent);
+        color: var(--navy-blue);
+        font-weight: 700;
+        border: none;
+        transition: all 0.3s ease;
+    }
+    .btn-gold:hover {
+        background-color: var(--gold-hover);
+        color: var(--navy-blue);
+        transform: translateY(-2px);
+        box-shadow: 0 4px 15px rgba(227, 181, 74, 0.4);
+    }
+    .btn-outline-light:hover {
+        background-color: #ffffff;
+        color: var(--navy-blue) !important;
+    }
+    .hero-img {
+        width: 100%;
+        border-radius: 12px;
+        box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+        object-fit: cover;
+        max-height: 450px;
+    }
+
+    /* Features Cards */
+    .feature-card {
+        background: #ffffff;
+        border-radius: 12px;
+        border: none;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        transition: all 0.3s ease;
+    }
+    .feature-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+    }
+    .feature-icon {
+        font-size: 2.5rem;
+        color: var(--gold-accent);
+        margin-bottom: 15px;
+    }
+    .feature-card h5 {
+        color: var(--navy-blue);
+        font-weight: 700;
+    }
+
+    /* Quote Banner */
+    .tagline-box {
+        background-color: var(--navy-blue);
+        border-radius: 12px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    }
+    .tagline-box p {
+        color: var(--gold-accent);
+        margin: 0;
+        font-weight: 500;
+        letter-spacing: 0.5px;
+    }
+</style>
+
+<!-- 1. Hero -->
+<div class="hero-card p-4 p-md-5 mb-5">
+    <div class="row align-items-center">
+        <div class="col-lg-12">
+            <h1 class="fw-bold mb-2">Discover a World of Knowledge</h1>
+            <h5 class="hero-accent mb-3">Read. Learn. Explore. Grow.</h5>
+            <p class="mb-4 text-light" style="max-width: 800px;">
+                Your journey towards knowledge starts here. Explore <b>{{ total_books }}</b> books, discover new ideas,
+                and make every reading moment meaningful.
+            </p>
+
+            <div class="d-flex flex-wrap gap-3 mb-4">
+                <a class="btn btn-gold px-4 py-2"
+                   href="{{ url_for('books.book_list') if current_user.is_authenticated else url_for('auth.login') }}">
+                    Explore Books &rarr;
+                </a>
+                {% if current_user.is_authenticated %}
+                    <a class="btn btn-outline-light px-4 py-2" href="{{ url_for('auth.dashboard') }}">Mera Dashboard</a>
+                {% else %}
+                    <a class="btn btn-outline-light px-4 py-2" href="{{ url_for('public.register') }}">Join Our Library</a>
+                {% endif %}
+            </div>
+
+            <!-- Image exactly as requested, with better rounded corners and shadow -->
+            <img class="hero-img mt-3"
+                 src="https://images.unsplash.com/photo-1507842217343-583bb7270b66?auto=format&fit=crop&w=1200&q=80"
+                 alt="Library reading room">
+        </div>
+    </div>
+</div>
+
+<!-- 2. About Library -->
+<div class="text-center mb-5 mt-4">
+    <h2 class="fw-bold" style="color: var(--navy-blue);">Welcome to Your Digital Library!</h2>
+    <p class="lead text-muted mx-auto" style="max-width: 760px;">
+        Our Library Management System is designed to make reading and book management simple,
+        smart, and convenient. Whether you are looking for academic resources, fiction, or general
+        knowledge, we bring everything together in one place.
+    </p>
+</div>
+
+<!-- 3. Features -->
+<div class="row g-4 mb-5">
+    <div class="col-sm-6 col-lg-3">
+        <div class="card feature-card h-100 text-center p-3">
+            <div class="card-body">
+                <div class="feature-icon"><i class="bi bi-book-half"></i></div>
+                <h5 class="card-title">Explore Books</h5>
+                <p class="card-text text-muted small">Discover and browse available books.</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="card feature-card h-100 text-center p-3">
+            <div class="card-body">
+                <div class="feature-icon"><i class="bi bi-star-fill"></i></div>
+                <h5 class="card-title">Easy Reservations</h5>
+                <p class="card-text text-muted small">Reserve your favourite books easily.</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="card feature-card h-100 text-center p-3">
+            <div class="card-body">
+                <div class="feature-icon"><i class="bi bi-bar-chart-line-fill"></i></div>
+                <h5 class="card-title">Book Tracking</h5>
+                <p class="card-text text-muted small">Keep track of issued and returned books.</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="card feature-card h-100 text-center p-3">
+            <div class="card-body">
+                <div class="feature-icon"><i class="bi bi-people-fill"></i></div>
+                <h5 class="card-title">Member Services</h5>
+                <p class="card-text text-muted small">Manage your library membership.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 4. Taglines (Quote) -->
+<div class="tagline-box p-4 p-md-5 text-center mb-5">
+    <blockquote class="mb-0">
+        <p class="fs-4 fst-italic">"A Book is a Dream You Hold in Your Hands."</p>
+    </blockquote>
+</div>
+
+{% endblock %}

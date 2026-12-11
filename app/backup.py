@@ -34,7 +34,7 @@ def _export_postgres_sql():
 
 @backup_bp.route("/")
 @role_required("admin")
-def backup_list():
+def backup_page():
     return render_template("backup.html", backups=list_backups())
 
 

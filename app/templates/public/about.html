@@ -1,0 +1,177 @@
+{% extends "public/base_public.html" %}
+{% block title %}About - LibroAI{% endblock %}
+{% block content %}
+
+<style>
+    /* Reusing the same Theme Colors */
+    :root {
+        --navy-blue: #102a43;
+        --gold-accent: #e3b54a;
+        --light-bg: #f8f9fa;
+        --text-dark: #2c3e50;
+        --text-muted: #6c757d;
+    }
+
+    body {
+        background-color: var(--light-bg);
+    }
+
+    /* Hero Section */
+    .about-hero {
+        background-color: var(--navy-blue);
+        border-radius: 12px;
+        padding: 50px 30px;
+        color: #ffffff;
+        margin-bottom: 40px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        text-align: center;
+    }
+    .about-hero h2 {
+        font-weight: 700;
+        margin-bottom: 10px;
+        letter-spacing: 0.5px;
+    }
+    .about-hero p {
+        color: var(--gold-accent);
+        font-size: 1.1rem;
+        margin-bottom: 0;
+        font-weight: 500;
+        font-style: italic;
+    }
+
+    /* Content Cards */
+    .content-card {
+        background: #ffffff;
+        border-radius: 12px;
+        padding: 30px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+        border: none;
+        height: 100%;
+        border-top: 4px solid var(--navy-blue);
+        transition: transform 0.3s ease;
+    }
+    .content-card:hover {
+        transform: translateY(-5px);
+    }
+    .content-card h4 {
+        color: var(--navy-blue);
+        font-weight: 700;
+        font-size: 1.25rem;
+        margin-bottom: 15px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    .content-card h4 i {
+        color: var(--gold-accent);
+    }
+    .content-card p {
+        color: var(--text-dark);
+        font-size: 15px;
+        line-height: 1.7;
+    }
+
+    /* Rules List Styling */
+    .rules-list {
+        list-style: none;
+        padding-left: 0;
+        margin-bottom: 0;
+    }
+    .rules-list li {
+        position: relative;
+        padding-left: 30px;
+        margin-bottom: 15px;
+        color: var(--text-dark);
+        font-size: 15px;
+        line-height: 1.5;
+    }
+    .rules-list li::before {
+        content: "\F26E"; /* Bootstrap icon checkmark */
+        font-family: "bootstrap-icons";
+        position: absolute;
+        left: 0;
+        top: 2px;
+        color: var(--gold-accent);
+        font-weight: bold;
+        font-size: 16px;
+    }
+
+    /* Quote Banner (From your 2nd Image) */
+    .quote-banner {
+        background-color: var(--navy-blue);
+        border-radius: 12px;
+        padding: 40px 20px;
+        margin-top: 50px;
+        text-align: center;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    }
+    .quote-banner p {
+        color: var(--gold-accent);
+        font-size: 1.4rem;
+        font-style: italic;
+        margin: 0;
+        font-weight: 500;
+        letter-spacing: 0.5px;
+    }
+</style>
+
+<div class="container py-5">
+
+    <!-- Hero Banner -->
+    <div class="about-hero">
+        <h2>About Us</h2>
+        <p>"A Book is a Dream You Hold in Your Hands."</p>
+    </div>
+
+    <!-- Introduction -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="content-card" style="border-top: 4px solid var(--gold-accent);">
+                <p class="mb-0 text-center" style="font-size: 16px;">
+                    <b>LibroAI</b>
+                     is an advanced Library Management System specially designed for small and medium-sized libraries. It provides a seamless way to manage book catalogs, members, book issuance and returns, fines, and reservations — all in one centralized platform.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mission and Rules Grid -->
+    <div class="row g-4">
+        
+        <!-- Hamara Maqsad -->
+        <div class="col-lg-5">
+            <div class="content-card">
+                <h4><i class="bi bi-bullseye"></i> Our mission</h4>
+                <p>
+                    Our vision is to make library operations simpler, faster, and more transparent. We aim to save staff time and ensure that members can quickly access the information they need without any hassle. Through technology, we strive to create a better and more efficient library experience.
+                </p>
+            </div>
+        </div>
+
+        <!-- Library ke Niyam -->
+        <div class="col-lg-7">
+            <div class="content-card">
+                <h4><i class="bi bi-journal-check"></i> Library ke Niyam</h4>
+                <ul class="rules-list">
+                    <li><b>Normal books:</b>Books are issued for 14 days, while students are given an extended loan period of 21 days. </li>
+                    <li><b>Late Return:</b> A fine of ₹2 per day is charged for late returns, up to a maximum of ₹100.</li>
+                    <li><b>Book Limits:</b> Each member can borrow a limited number of books at a time.</li>
+                    <li><b>Reference Books:</b> These books are for in-library use only and cannot be borrowed for home reading.</li>
+                </ul>
+                <p class="small text-muted mt-3 mb-0">
+                    <i class="bi bi-info-circle me-1"></i>
+                    Note: These rules may be updated from time to time according to the library's settings.
+                </p>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Bottom Quote Banner (Matches your 2nd image) -->
+    <div class="quote-banner">
+        <p>"A Book is a Dream You Hold in Your Hands."</p>
+    </div>
+
+</div>
+
+{% endblock %}

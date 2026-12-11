@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Contact Messages{% endblock %}
+{% block content %}
+<h2>Contact Messages</h2>
+<table class="table table-bordered bg-white">
+    <thead><tr><th>Waqt</th><th>Naam</th><th>Email</th><th>Phone</th><th>Subject</th><th>Message</th></tr></thead>
+    <tbody>
+    {% for m in msgs %}
+        <tr>
+            <td>{{ m.created_at.strftime('%d-%m-%Y %H:%M') }}</td>
+            <td>{{ m.name }}</td>
+            <td>{{ m.email }}</td>
+            <td>{{ m.phone or '-' }}</td>
+            <td>{{ m.subject }}</td>
+            <td>{{ m.message }}</td>
+        </tr>
+    {% else %}
+        <tr><td colspan="6">Abhi koi message nahi hai.</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+{% endblock %}
