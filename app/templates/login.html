@@ -1,24 +1,351 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Login</title>
-</head>
-<body>
-    <h2>Library Login</h2>
+{% extends "public/base_public.html" %}
+{% block title %}Login - LibroAI{% endblock %}
+{% block content %}
 
-    {% with messages = get_flashed_messages() %}
-        {% for msg in messages %}
-            <p style="color:red">{{ msg }}</p>
-        {% endfor %}
-    {% endwith %}
+<style>
+    /* --- Container Styling --- */
+    .login-wrapper {
+        position: relative;
+        min-height: 85vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        background-color: #f8f9fa;
+    }
 
-    <form method="POST">
-        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-        <label>Email</label><br>
-        <input type="email" name="email" required><br><br>
-        <label>Password</label><br>
-        <input type="password" name="password" required><br><br>
-        <button type="submit">Login</button>
-    </form>
-    <a href="{{ url_for('public.register') }}">Register</a>
-</body>
+    /* Main Split Card */
+    .login-split-card {
+        background: #ffffff;
+        border-radius: 20px;
+        box-shadow: 0 20px 50px rgba(23, 43, 74, 0.15);
+        overflow: hidden;
+        width: 100%;
+        max-width: 1000px;
+        display: flex;
+        min-height: 600px;
+    }
+
+    /* --- LEFT SIDE: Form (Clean) --- */
+    .login-form-side {
+        padding: 50px 60px;
+        width: 55%;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        background: #ffffff;
+    }
+
+    .login-header {
+        margin-bottom: 30px;
+        text-align: left;
+    }
+    .login-header h3 {
+        color: var(--navy);
+        font-weight: 800;
+        font-size: 2rem;
+        margin-bottom: 8px;
+    }
+    .login-header p {
+        color: #6c757d;
+        font-size: 15px;
+    }
+
+    /* Inputs */
+    .form-label {
+        font-weight: 600;
+        color: var(--navy);
+        font-size: 14px;
+        margin-bottom: 8px;
+    }
+    .input-group-text {
+        background-color: #f8f9fa;
+        border: 1px solid #ced4da;
+        border-right: none;
+        color: var(--gold);
+        border-radius: 10px 0 0 10px;
+        padding: 12px 15px;
+    }
+    .form-control {
+        border-radius: 0 10px 10px 0;
+        padding: 12px 15px;
+        font-size: 15px;
+        border-left: none;
+        background-color: #f8f9fa;
+    }
+    .form-control:focus {
+        background-color: #ffffff;
+        border-color: #ced4da;
+        box-shadow: none;
+        border-left: 1px solid var(--gold);
+    }
+    .input-group:focus-within .input-group-text,
+    .input-group:focus-within .form-control {
+        border-color: var(--gold);
+    }
+
+    /* Button */
+    .btn-login {
+        background-color: var(--gold);
+        color: var(--navy);
+        font-weight: 700;
+        border: none;
+        border-radius: 10px;
+        padding: 14px;
+        font-size: 16px;
+        transition: all 0.3s ease;
+        margin-top: 10px;
+    }
+    .btn-login:hover {
+        background-color: #c49748;
+        color: var(--navy);
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(212, 168, 97, 0.4);
+    }
+
+    .register-link {
+        color: var(--gold);
+        font-weight: 700;
+        text-decoration: none;
+        transition: 0.3s;
+    }
+    .register-link:hover {
+        color: var(--navy);
+    }
+
+    /* --- RIGHT SIDE: Branding, Animations & Socials --- */
+    .login-brand-side {
+        background: linear-gradient(135deg, var(--navy) 0%, #0d1f36 100%);
+        color: #ffffff;
+        padding: 40px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between; /* Content top, socials bottom */
+        position: relative;
+        overflow: hidden;
+        width: 45%;
+    }
+
+    /* Animated Floating Icons */
+    .floating-icon {
+        position: absolute;
+        color: var(--gold);
+        opacity: 0.1;
+        z-index: 1;
+    }
+    .icon-1 { top: 15%; left: 10%; font-size: 80px; animation: float 6s ease-in-out infinite; }
+    .icon-2 { bottom: 25%; right: 10%; font-size: 100px; animation: float 8s ease-in-out infinite reverse; }
+    
+    @keyframes float {
+        0% { transform: translateY(0px) rotate(0deg); }
+        50% { transform: translateY(-20px) rotate(5deg); }
+        100% { transform: translateY(0px) rotate(0deg); }
+    }
+
+    /* Glowing Orbs */
+    .brand-orb {
+        position: absolute;
+        width: 300px; height: 300px;
+        background: rgba(212, 168, 97, 0.15);
+        border-radius: 50%;
+        filter: blur(60px);
+        top: -50px; right: -50px;
+        z-index: 0;
+    }
+
+    /* Right Side Content (Matching the Image) */
+    .brand-content {
+        position: relative;
+        z-index: 2;
+        text-align: center;
+        margin-top: 20px;
+    }
+    
+    .brand-top-icon {
+        font-size: 2.5rem;
+        color: var(--gold);
+        display: block;
+        margin-bottom: 5px;
+    }
+    .quote-mark {
+        font-size: 2rem;
+        color: var(--gold);
+        display: block;
+        line-height: 0.5;
+        margin-bottom: 10px;
+    }
+    
+    .brand-content h2 {
+        font-weight: 800;
+        font-size: 2.2rem;
+        margin-bottom: 10px;
+        color: #ffffff;
+    }
+    
+    .brand-subtitle {
+        color: var(--gold);
+        font-style: italic;
+        font-weight: 600;
+        font-size: 1.15rem;
+        margin-bottom: 20px;
+    }
+    
+    .brand-quote {
+        color: #e2e8f0;
+        font-style: italic;
+        font-size: 1rem;
+        line-height: 1.5;
+        margin-bottom: 15px;
+    }
+    
+    .brand-desc {
+        color: #a0aec0;
+        font-size: 0.95rem;
+        line-height: 1.5;
+        margin-bottom: 0;
+    }
+
+    /* Social Links (Back at Bottom) */
+    .social-links {
+        position: relative;
+        z-index: 2;
+        display: flex;
+        gap: 15px;
+        justify-content: center; /* Center the icons */
+        margin-top: 30px;
+    }
+    .social-links a {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 45px;
+        height: 45px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.1);
+        color: #ffffff;
+        font-size: 1.2rem;
+        text-decoration: none;
+        transition: all 0.3s ease;
+        border: 1px solid rgba(255,255,255,0.05);
+    }
+    .social-links a:hover {
+        background: var(--gold);
+        color: var(--navy);
+        transform: translateY(-5px);
+        box-shadow: 0 5px 15px rgba(212, 168, 97, 0.4);
+    }
+
+    /* Responsive (Mobile) */
+    @media (max-width: 768px) {
+        .login-split-card {
+            flex-direction: column;
+            min-height: auto;
+            max-width: 500px;
+        }
+        .login-form-side {
+            width: 100%;
+            padding: 40px 30px;
+            order: 1;
+        }
+        .login-brand-side {
+            width: 100%;
+            padding: 40px 30px;
+            min-height: 350px;
+            order: 2;
+        }
+    }
+</style>
+
+<div class="login-wrapper">
+    <div class="login-split-card">
+        
+        <!-- LEFT SIDE: Login Form (Logic Intact) -->
+        <div class="login-form-side">
+            <div class="login-header">
+                <h3>Sign In</h3>
+                <p>Please enter your credentials to access your account.</p>
+            </div>
+
+            <!-- Flash Messages Logic -->
+            {% with messages = get_flashed_messages() %}
+                {% for msg in messages %}
+                    <div class="alert alert-danger alert-dismissible fade show p-2 small" role="alert">
+                        <i class="bi bi-exclamation-triangle-fill me-1"></i> {{ msg }}
+                        <button type="button" class="btn-close p-2" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+            {% endwith %}
+
+            <!-- Form Logic -->
+            <form method="POST" >
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                
+                <!-- Email -->
+                <div class="mb-4">
+                    <label class="form-label">Email Address</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="bi bi-envelope-fill"></i></span>
+                        <input type="email" name="email" class="form-control" placeholder="name@example.com" required>
+                    </div>
+                </div>
+
+                <!-- Password -->
+                <div class="mb-4">
+                    <label class="form-label">Password</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="bi bi-lock-fill"></i></span>
+                        <input type="password" name="password" class="form-control" placeholder="Enter your password" required>
+                    </div>
+                </div>
+
+                <!-- Submit Button -->
+                <button type="submit" class="btn btn-login w-100">
+                    Login to Dashboard <i class="bi bi-box-arrow-in-right ms-2"></i>
+                </button>
+            </form>
+            
+            <!-- Register Link -->
+            <div class="text-center mt-4 small text-muted">
+                Don't have an account? 
+                <a href="{{ url_for('public.register') }}" class="register-link">Register here</a>
+            </div>
+        </div>
+
+        <!-- RIGHT SIDE: Exact Content from Image + Socials -->
+        <div class="login-brand-side">
+            <!-- Background Effects -->
+            <div class="brand-orb"></div>
+            <i class="bi bi-book floating-icon icon-1"></i>
+            <i class="bi bi-journal-bookmark-fill floating-icon icon-2"></i>
+
+            <!-- Main Content matching the Image -->
+            <div class="brand-content">
+                <i class="bi bi-book brand-top-icon"></i>
+                <i class="bi bi-quote quote-mark"></i>
+                
+                <h2>LibroAI</h2>
+                
+                <div class="brand-subtitle">Smart Library. Smarter Learning.</div>
+                
+                <p class="brand-quote">
+                    "Every book opens a new world, and every page brings a new opportunity."
+                </p>
+                
+                <p class="brand-desc">
+                    Discover, manage and explore a world of knowledge with a smarter library experience.
+                </p>
+            </div>
+
+            <!-- Social Media Links (Back at bottom) -->
+            <div class="social-links">
+                <a href="#" aria-label="GitHub"><i class="fa-brands fa-github"></i></a>
+                <a href="#" aria-label="LinkedIn"><i class="fa-brands fa-linkedin-in"></i></a>
+                <a href="#" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
+                <a href="#" aria-label="Twitter"><i class="fa-brands fa-x-twitter"></i></a>
+            </div>
+        </div>
+        
+    </div>
+</div>
+
+{% endblock %}
