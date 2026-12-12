@@ -1,58 +1,429 @@
 {% extends "base.html" %}
 {% block title %}Mera Dashboard{% endblock %}
 {% block content %}
-<h2>Mera Dashboard</h2>
 
-{% if not member %}
-<p>Aapka member profile abhi nahi bana hai.</p>
-{% else %}
-<p>Membership: {{ member.membership_type }} | Status: {{ member.status }}</p>
+<style>
+    /* --- Premium Dashboard Styling --- */
+    :root {
+        --navy: #172b4a;
+        --gold: #d4a861;
+    }
 
-<h3>Meri Issued Books</h3>
-<table border="1" cellpadding="6">
-    <tr><th>Book</th><th>Due Date</th></tr>
-    {% for issue in my_issues %}
-    <tr>
-        <td>{{ issue.copy.book.title }}</td>
-        <td>{{ issue.due_date }}</td>
-    </tr>
+    /* 1. Welcome Banner */
+    .welcome-banner {
+        background: linear-gradient(135deg, var(--navy) 0%, #2a4365 100%);
+        border-radius: 16px;
+        color: white;
+        padding: 35px 40px;
+        box-shadow: 0 10px 30px rgba(23, 43, 74, 0.15);
+        position: relative;
+        overflow: hidden;
+    }
+    .welcome-banner::after {
+        content: '\F26E'; /* Bootstrap icon book */
+        font-family: "bootstrap-icons";
+        position: absolute;
+        right: 20px;
+        bottom: -30px;
+        font-size: 12rem;
+        opacity: 0.05;
+        transform: rotate(-15deg);
+    }
+    .welcome-text h2 {
+        font-weight: 800;
+        margin-bottom: 10px;
+    }
+    .welcome-text h2 span {
+        color: var(--gold);
+    }
+    .welcome-text p {
+        color: #e2e8f0;
+        font-size: 1.05rem;
+        margin-bottom: 0;
+    }
+
+    /* 2. Membership Banner */
+    .membership-banner {
+        background: #fff;
+        border-left: 5px solid var(--gold);
+        border-radius: 12px;
+        padding: 20px 25px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.04);
+    }
+
+    /* 3. User Data Cards (Tables) */
+    .dash-card {
+        border: none;
+        border-radius: 16px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.04);
+        background: #ffffff;
+        height: 100%;
+    }
+    .dash-card .card-header {
+        background: transparent;
+        border-bottom: 1px solid #f0f0f0;
+        padding: 20px 25px;
+    }
+    .dash-card .card-header h5 {
+        color: var(--navy);
+        font-weight: 700;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    .table th {
+        font-weight: 600;
+        color: #8898aa;
+        text-transform: uppercase;
+        font-size: 0.75rem;
+        letter-spacing: 1px;
+        border-bottom: 2px solid #f0f0f0;
+        padding: 15px 25px;
+    }
+    .table td {
+        vertical-align: middle;
+        padding: 15px 25px;
+        color: #333;
+        font-weight: 500;
+        border-bottom: 1px solid #f0f0f0;
+    }
+    .badge-ready {
+        background-color: #d1fae5;
+        color: #065f46;
+        font-weight: 600;
+        padding: 6px 12px;
+        border-radius: 6px;
+        font-size: 0.8rem;
+    }
+    .badge-waiting {
+        background-color: #fef3c7;
+        color: #92400e;
+        font-weight: 600;
+        padding: 6px 12px;
+        border-radius: 6px;
+        font-size: 0.8rem;
+    }
+    .btn-cancel {
+        color: #dc3545;
+        background: #fff;
+        border: 1px solid #dc3545;
+        padding: 5px 15px;
+        border-radius: 8px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+    .btn-cancel:hover {
+        background: #dc3545;
+        color: white;
+    }
+
+    /* ========================================== */
+    /* 4. Premium Library Overview Section */
+    /* ========================================== */
+    .overview-section {
+        margin-top: 5rem;
+        padding-top: 3rem;
+        border-top: 2px dashed #e2e8f0;
+    }
+    .overview-card {
+        background: #ffffff;
+        border-radius: 20px;
+        border: 1px solid #eaeaea;
+        padding: 30px;
+        height: 100%;
+        transition: 0.3s;
+        position: relative;
+        overflow: hidden;
+    }
+    .overview-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 35px rgba(0,0,0,0.08);
+    }
+    
+    /* Decorative top border for cards */
+    .overview-card.card-member { border-top: 4px solid #10b981; }
+    .overview-card.card-rules { border-top: 4px solid var(--gold); }
+    .overview-card.card-ai { border-top: 4px solid #3b82f6; }
+
+    .overview-icon {
+        width: 60px;
+        height: 60px;
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.8rem;
+        margin-bottom: 20px;
+    }
+    .icon-member { background: #ecfdf5; color: #10b981; }
+    .icon-rules { background: #fffbeb; color: #d4a861; }
+    .icon-ai { background: #eff6ff; color: #3b82f6; }
+
+    .overview-card h5 {
+        font-weight: 800;
+        color: var(--navy);
+        margin-bottom: 15px;
+        font-size: 1.25rem;
+    }
+    
+    /* Custom Feature List */
+    .feature-list {
+        list-style: none;
+        padding-left: 0;
+        margin-bottom: 0;
+    }
+    .feature-list li {
+        position: relative;
+        padding-left: 28px;
+        margin-bottom: 12px;
+        font-size: 0.95rem;
+        color: #4a5568;
+        line-height: 1.5;
+    }
+    .feature-list li:last-child {
+        margin-bottom: 0;
+    }
+    .feature-list li::before {
+        content: '\F26A'; /* Bootstrap check-circle-fill */
+        font-family: "bootstrap-icons";
+        position: absolute;
+        left: 0;
+        top: 2px;
+        font-size: 1.1rem;
+        color: #10b981;
+    }
+    /* Rules list checkmark color override */
+    .card-rules .feature-list li::before { color: var(--gold); }
+    .card-ai .feature-list li::before { color: #3b82f6; }
+    
+    /* Highlight text in rules */
+    .text-highlight {
+        background: #fffbeb;
+        color: #b45309;
+        padding: 2px 6px;
+        border-radius: 4px;
+        font-weight: 700;
+    }
+</style>
+
+<div class="container py-4">
+    
+    {% if not member %}
+        <!-- No Member Profile (Alert) -->
+        <div class="alert alert-warning border-0 shadow-sm p-4 rounded-4" role="alert">
+            <div class="d-flex align-items-center">
+                <i class="bi bi-exclamation-triangle-fill fs-1 me-3 text-warning"></i>
+                <div>
+                    <h4 class="alert-heading fw-bold mb-1">Profile not found </h4>
+                    <p class="mb-0">Your member profile has not been created yet. Please contact the library administrator.</p>
+                </div>
+            </div>
+        </div>
     {% else %}
-    <tr><td colspan="2">Koi book issued nahi hai.</td></tr>
-    {% endfor %}
-</table>
+        
+        <!-- ========================================== -->
+        <!-- SECTION 1: WELCOME MESSAGE -->
+        <!-- ========================================== -->
+        <div class="welcome-banner mb-4">
+            <div class="welcome-text position-relative z-1">
+                <h2>Welcome back, <span>{{ current_user.name.split(' ')[0] if current_user.name else 'Reader' }}</span>! 👋</h2>
+                <p>"A reader lives a thousand lives before he dies." <br>Your reading journey continues here. What new thing are you planning to learn today?</p>
+            </div>
+        </div>
 
-<h3>Meri Reservations</h3>
-<table border="1" cellpadding="6">
-    <tr><th>Book</th><th>Status</th><th>Action</th></tr>
-    {% for r in my_ready %}
-    <tr>
-        <td>{{ r.book.title }}</td>
-        <td>Ready (library mein aakar le jaayein)</td>
-        <td>
-            <form method="POST" action="{{ url_for('reservations.cancel_reservation', reservation_id=r.id) }}" style="display:inline">
-                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <!-- ========================================== -->
+        <!-- SECTION 2: USER DETAILS (Membership & Books) -->
+        <!-- ========================================== -->
+        
+        <!-- Membership Card -->
+        <div class="membership-banner mb-4 d-flex flex-column flex-md-row justify-content-between align-items-md-center">
+            <div>
+                <span class="text-muted small fw-bold text-uppercase" style="letter-spacing: 1px;">Membership Type</span>
+                <h4 class="mb-0 fw-bold mt-1" style="color: var(--navy);">{{ member.membership_type }}</h4>
+            </div>
+            <div class="mt-3 mt-md-0">
+                <span class="text-muted small fw-bold text-uppercase d-block mb-1" style="letter-spacing: 1px;">Current Status</span>
+                <span class="badge bg-success fs-6 px-3 py-2 rounded-pill">
+                    <i class="bi bi-patch-check-fill me-1"></i> {{ member.status }}
+                </span>
+            </div>
+        </div>
 
-                <button type="submit" onclick="return confirm('Reservation cancel karni hai?')">Cancel</button>
-            </form>
-        </td>
-    </tr>
-    {% endfor %}
-    {% for r in my_waiting %}
-    <tr>
-        <td>{{ r.book.title }}</td>
-        <td>Waiting</td>
-        <td>
-            <form method="POST" action="{{ url_for('reservations.cancel_reservation', reservation_id=r.id) }}" style="display:inline">
-                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <!-- Data Grid -->
+        <div class="row g-4">
+            
+            <!-- Column 1: Issued Books -->
+            <div class="col-lg-6">
+                <div class="card dash-card">
+                    <div class="card-header">
+                        <h5><i class="bi bi-book-half" style="color: var(--gold);"></i>Issued Books</h5>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th class="ps-4">Book Title</th>
+                                        <th class="text-end pe-4">Due Date</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for issue in my_issues %}
+                                    <tr>
+                                        <td class="ps-4">
+                                            <h6 class="mb-0 fw-bold text-dark"><i class="bi bi-journal-text text-muted me-2"></i>{{ issue.copy.book.title }}</h6>
+                                        </td>
+                                        <td class="text-end pe-4">
+                                            <span class="text-danger fw-bold"><i class="bi bi-calendar-event me-1"></i> {{ issue.due_date }}</span>
+                                        </td>
+                                    </tr>
+                                    {% else %}
+                                    <tr>
+                                        <td colspan="2" class="text-center py-5">
+                                            <div class="text-muted opacity-50 mb-2"><i class="bi bi-journal-x fs-1"></i></div>
+                                            <h6 class="fw-bold text-muted">No book issued.</h6>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Column 2: Reservations -->
+            <div class="col-lg-6">
+                <div class="card dash-card">
+                    <div class="card-header">
+                        <h5><i class="bi bi-calendar-check-fill" style="color: var(--gold);"></i>Reservations</h5>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th class="ps-4">Book Title</th>
+                                        <th>Status</th>
+                                        <th class="text-end pe-4">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for r in my_ready %}
+                                    <tr>
+                                        <td class="ps-4">
+                                            <h6 class="mb-0 fw-bold text-dark">{{ r.book.title }}</h6>
+                                        </td>
+                                        <td><span class="badge-ready"><i class="bi bi-check-circle-fill me-1"></i> Ready</span></td>
+                                        <td class="text-end pe-4">
+                                            <form method="POST" action="{{ url_for('reservations.cancel_reservation', reservation_id=r.id) }}" style="display:inline">
+                                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                                <button type="submit" class="btn-cancel" onclick="return confirm('Would you like to cancel your reservation?')">Cancel</button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+
+                                    {% for r in my_waiting %}
+                                    <tr>
+                                        <td class="ps-4">
+                                            <h6 class="mb-0 fw-bold text-dark">{{ r.book.title }}</h6>
+                                        </td>
+                                        <td><span class="badge-waiting"><i class="bi bi-hourglass-split me-1"></i> Waiting</span></td>
+                                        <td class="text-end pe-4">
+                                            <form method="POST" action="{{ url_for('reservations.cancel_reservation', reservation_id=r.id) }}" style="display:inline">
+                                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                                <button type="submit" class="btn-cancel" onclick="return confirm('Would you like to cancel your reservation?')">Cancel</button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+
+                                    {% if not my_ready and not my_waiting %}
+                                    <tr>
+                                        <td colspan="3" class="text-center py-5">
+                                            <div class="text-muted opacity-50 mb-2"><i class="bi bi-calendar-x fs-1"></i></div>
+                                            <h6 class="fw-bold text-muted">No reservation.</h6>
+                                        </td>
+                                    </tr>
+                                    {% endif %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- ========================================== -->
+        <!-- SECTION 3: PREMIUM LIBRARY OVERVIEW -->
+        <!-- ========================================== -->
+        <div class="overview-section">
+            <div class="text-center mb-5">
+                <h2 class="fw-bold" style="color: var(--navy);">Library Overview</h2>
+                <p class="text-muted mx-auto" style="max-width: 700px;">
+                    LibroAI offers you a smart and seamless reading experience. Here, you can explore essential library rules and learn about advanced AI-powered features.
+                </p>
+            </div>
+
+            <div class="row g-4">
                 
-                <button type="submit" onclick="return confirm('Reservation cancel karni hai?')">Cancel</button>
-            </form>
-        </td>
-    </tr>
-    {% endfor %}
-    {% if not my_ready and not my_waiting %}
-    <tr><td colspan="3">Koi reservation nahi hai.</td></tr>
+                <!-- Member Features Card -->
+                <div class="col-md-6 col-lg-4">
+                    <div class="overview-card card-member">
+                        <div class="overview-icon icon-member">
+                            <i class="bi bi-person-badge"></i>
+                        </div>
+                        <h5>Member Services</h5>
+                        <p class="text-muted small mb-3">You can track your reading journey directly from your dashboard.</p>
+                        <ul class="feature-list">
+                            <li>Track <b>Issued Books & Due Dates</b></li>
+                            <li>Create <b>Reading Goals</b> & Wishlists</li>
+                            <li>Access your <b>Reading History & Notes</b></li>
+                            <li>Get <b>Spoiler-free AI Summaries</b></li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Library Rules Card -->
+                <div class="col-md-6 col-lg-4">
+                    <div class="overview-card card-rules">
+                        <div class="overview-icon icon-rules">
+                            <i class="bi bi-journal-check"></i>
+                        </div>
+                        <h5>Library Rules</h5>
+                        <p class="text-muted small mb-3">Library rules are updated from time to time through Settings.</p>
+                        <ul class="feature-list">
+                            <li><b>Normal Books:</b> <span class="text-highlight">14 days</span>loan period.</li>
+                            <li><b>Students:</b> <span class="text-highlight">21 days</span>loan period.</li>
+                            <li><b>Late Fine:</b> <span class="text-highlight">₹ 2 / Day</span> (Max ₹ 100).</li>
+                            <li><b>Limit:</b> Each member can borrow a limited number of books.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- AI & Smart Search Card -->
+                <div class="col-md-6 col-lg-4 mx-auto">
+                    <div class="overview-card card-ai">
+                        <div class="overview-icon icon-ai">
+                            <i class="bi bi-stars"></i>
+                        </div>
+                        <h5>Smart & AI Features</h5>
+                        <p class="text-muted small mb-3">Technology has been used to make your library experience smarter and better.</p>
+                        <ul class="feature-list">
+                            <li><b>Smart Search:</b>Find books based on their meaning.</li>
+                            <li><b>AI Summary:</b> Generate book summaries and tags using AI.</li>
+                            <li><b>Natural Queries:</b> Admins can ask questions in natural language.</li>
+                        </ul>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
     {% endif %}
-</table>
-{% endif %}
+</div>
 {% endblock %}
